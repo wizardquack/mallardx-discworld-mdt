@@ -27,13 +27,22 @@ local function err(msg)
 end
 
 local function usage()
-  info("usage:")
-  info("  mdt                     this message")
-  info("  mdt help                this message")
-  info("  mdt list [pattern]      show match list")
-  info("  mdt add <pat> [score] [colour]")
-  info("  mdt remove <pat>|<n>    remove by exact pattern or 1-based index")
-  info("  mdt clear               wipe match list (this character)")
+  require("help").render({
+    cmd = "mdt",
+    summary = "the match list that scores who and what is in nearby rooms",
+    rows = {
+      { "mdt list [filter]",              "show the match list (optionally only matching entries)" },
+      { "mdt add <pattern> [score] [colour]", "score whatever matches pattern (default score 1)" },
+      { "mdt remove <pattern|n>",         "remove by exact pattern or 1-based list index" },
+      { "mdt clear",                      "wipe the match list (this character)" },
+      { "mdt help",                       "show this help" },
+    },
+    notes = {
+      { "a pattern is a lowercase substring, or a Lua pattern as ", { "/.../", "arg" } },
+      { "colours: red yellow green cyan blue magenta white grey, or bold-<colour>" },
+    },
+    examples = { "mdt list", { "mdt add detritus 5 bold-red", run = false } },
+  })
 end
 
 -- Parse a user-supplied pattern token. Returns (pattern, is_regex).
@@ -147,8 +156,7 @@ local function dispatch(m)
   elseif sub == "remove" or sub == "rm" then cmd_remove(sub_args); if on_change then on_change() end
   elseif sub == "clear" then cmd_clear(); if on_change then on_change() end
   else
-    err("unknown subcommand: " .. sub)
-    usage()
+    err("unknown subcommand: " .. sub .. " — try " .. require("help").prefix() .. "mdt help")
   end
 end
 
