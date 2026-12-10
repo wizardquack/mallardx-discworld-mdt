@@ -67,7 +67,10 @@ local function emit_row(dir_str, dir_width, room)
   -- those as "2.0"; the panel side hides this because JS doesn't render
   -- the trailing zero, but inline notes go through Lua tostring.
   local spans = {
-    mud.span(string.format("%-" .. dir_width .. "s ", dir_str), { fg = "#88aaff", bold = true }),
+    -- Pad by hand rather than building a "%-<width>s" spec: when every
+    -- direction in the batch is empty the width is 0, and Lua 5.4 rejects
+    -- "%-0s" as an invalid conversion (seen in the wild in a bank vault).
+    mud.span(dir_str .. string.rep(" ", dir_width - #dir_str) .. " ", { fg = "#88aaff", bold = true }),
     mud.span(string.format("[%d] ", room.total_score), { fg = "#888888" }),
   }
   for i, e in ipairs(room.entities) do
