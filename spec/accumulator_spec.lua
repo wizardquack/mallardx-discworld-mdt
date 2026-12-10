@@ -57,6 +57,22 @@ describe("accumulator", function()
     assert.is_nil(payload)
   end)
 
+  -- Regression from a real log: looking at a belt in a vault. The
+  -- description says "one's" twice, which used to score as two
+  -- "one s(outh)" phrases and gag the next MAX_FRAGMENTS lines.
+  it("does not start a buffer on prose containing \"one's\"", function()
+    local st = accumulator.new()
+    local gag, payload = accumulator.feed(st,
+      "This is a wide leather belt with a solid brass buckle and two prongs " ..
+      "over each hip.  While naysayers claim carrying a shield on one's hip " ..
+      "is too unwieldy, no one is left unimpressed by the amount of swagger " ..
+      "it adds to one's step.")
+    assert.is_false(gag)
+    assert.is_nil(payload)
+    gag = accumulator.feed(st, "There are two sets of prongs free.")
+    assert.is_false(gag)
+  end)
+
   it("trims fragments so the join restores a single space", function()
     local st = accumulator.new()
     accumulator.feed(st, "  a goat is one west, a cat is one east  ")

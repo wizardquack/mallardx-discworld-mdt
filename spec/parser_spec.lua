@@ -404,6 +404,15 @@ describe("parser.direction_density", function()
     assert.equals(0, parser.direction_density(""))
   end)
 
+  -- Regression: a vault item description. "one's" must not tokenise as
+  -- "one" + "s" (south).
+  it("does not count possessives like \"one's\" as directions", function()
+    assert.equals(0, parser.direction_density(
+      "While naysayers claim carrying a shield on one's hip is too unwieldy, " ..
+      "no one is left unimpressed by the amount of swagger it adds to one's step."))
+    assert.equals(0, parser.direction_density("and up one\226\128\153s own nose."))
+  end)
+
   it("is case-insensitive", function()
     assert.equals(1, parser.direction_density("A Goat Is One West"))
   end)

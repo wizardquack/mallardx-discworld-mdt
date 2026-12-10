@@ -100,10 +100,16 @@ end
 -- all. Used by the inline accumulator to detect and buffer such fragments.
 -- Verified against a week of logs: every non-MDT line scored 0, every MDT
 -- fragment scored >= 22.
+--
+-- Apostrophes are kept inside words so a possessive like "one's" stays one
+-- token. Splitting on them turned "one's" into "one" + "s", and "s" is a
+-- direction (south), so an item description mentioning "one's hip ... one's
+-- step" scored 2 and the accumulator gagged the next several lines as a
+-- phantom map-door-text payload (reported from a bank vault).
 function M.direction_density(text)
   local count = 0
   local prev = nil
-  for word in text:lower():gmatch("%a+") do
+  for word in text:lower():gsub("\226\128\153", "'"):gmatch("[%a']+") do
     if prev and NUMBER_WORDS[prev] and DIRECTIONS[word] then
       count = count + 1
     end
